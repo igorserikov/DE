@@ -24,10 +24,11 @@ provider "aws" {
 }
 
 resource "aws_s3_bucket" "demo" {
-  bucket = var.bucket_name
+  # Change this literal if the name is already taken in the global S3 namespace.
+  bucket = "de-ex101-terraform-demo-20261215-a7c29f"
 
   tags = {
-    Name        = var.bucket_name
+    Name        = "de-ex101-terraform-demo-20261215-a7c29f"
     Environment = "demo"
     ManagedBy   = "Terraform"
   }

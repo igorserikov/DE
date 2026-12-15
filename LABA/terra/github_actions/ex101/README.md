@@ -77,9 +77,8 @@ AWS GitHub OIDC Setup — Steps 1–7
 | --- | --- | --- |
 | `AWS_ROLE_ARN` | `arn:aws:iam::123456789012:role/github-terraform-demo` | IAM role assumed by the workflow |
 | `AWS_REGION` | `us-east-1` | Region for AWS resources |
-| `TF_BUCKET_NAME` | `my-unique-demo-bucket-12345` | Globally unique name for the bucket Terraform creates |
 
-The workflow refers to these repository variables using `vars.*`. Use an IAM trust policy restricted to your repository and branch; do not allow every GitHub repository to assume the role.
+The workflow reads these two repository variables using `vars.*`. The demo bucket name is hard-coded in `main.tf`, so no `TF_BUCKET_NAME` repository variable is needed. S3 bucket names are shared globally; if the hard-coded name is already taken, change it in `main.tf`. Use an IAM trust policy restricted to your repository and branch; do not allow every GitHub repository to assume the role.
 
 ## 3. Deploy
 
@@ -89,11 +88,11 @@ The workflow runs `terraform init`, `terraform validate`, `terraform plan`, and 
 
 ## Clean up
 
-To remove the demo bucket, run `terraform destroy` locally after configuring AWS credentials and the same Terraform variables. Keep the state bucket until you are sure you no longer need the Terraform state.
+To remove the demo bucket, run `terraform destroy` locally after configuring AWS credentials and the same AWS region. Keep the state bucket until you are sure you no longer need the Terraform state.
 
 ## Notes
 
-- S3 bucket names are global across AWS, so choose a unique name.
+- The demo bucket name is hard-coded in `main.tf` and must be globally unique; change it there if the name is taken.
 - The example blocks public access to the demo bucket.
 - The state bucket must exist before `terraform init`; Terraform cannot create the bucket that stores its own state in the same first run.
 - This is a learning example. Review IAM permissions, state protection, and deployment approvals before adapting it for production.
