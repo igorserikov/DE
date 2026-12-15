@@ -1,0 +1,192 @@
+SNOWFLAKE PARTNER ECOSYSTEM — SUPPORTING TEXT
+Expanded English notes. Each section contains 16 sentences and adds context beyond the slide copy.
+
+1. Alation
+1. Alation is designed to make an organization’s data estate easier to navigate.
+2. Its catalog presents technical objects in a context that business users can understand.
+3. Descriptions and definitions help clarify what a table or field represents.
+4. Ownership records show which team can answer questions about an asset.
+5. Stewardship workflows give designated people a role in keeping metadata accurate.
+6. Search and recommendation features reduce time spent locating suitable datasets.
+7. The Snowflake connection collects structural metadata from databases and schemas.
+8. Usage information can help distinguish frequently used assets from obscure ones.
+9. Lineage views link source columns to transformed data and downstream consumers.
+10. That view is useful when a field changes or a source table is retired.
+11. Snowflake tags can provide a bridge between technical controls and catalog context.
+12. Teams can document certification criteria before marking a dataset as trusted.
+13. Analysts can reuse shared queries and business definitions rather than recreate them.
+14. Governance teams can attach privacy and access guidance to discoverable assets.
+15. The platform is commonly positioned as a shared discovery layer for business and technical users.
+16. Its value depends on ongoing stewardship and clear ownership, not only on the initial metadata crawl.
+Source: Alation + Snowflake — https://www.alation.com/partners/snowflake/
+
+2. Dataguise / PKWARE
+1. Dataguise built tools for discovering and protecting sensitive information in enterprise data stores.
+2. PKWARE announced its acquisition of Dataguise in 2020.
+3. PKWARE’s current PK Protect portfolio combines data discovery with protection actions.
+4. A deployment starts by connecting the product to the repositories that need review.
+5. Discovery jobs scan structured data and search for configured sensitive-data patterns.
+6. Classification assigns a category or risk label to the records that are found.
+7. Policy rules determine whether matching data should be masked, encrypted, redacted, or otherwise handled.
+8. Snowflake is listed by PKWARE as a supported environment for its data-store capabilities.
+9. Results can help teams prioritize tables with sensitive fields and unclear ownership.
+10. A governance team can use those findings to plan access restrictions or retention changes.
+11. Masked copies can support testing and analytics when direct identifiers are unnecessary.
+12. Encryption can protect records while preserving the ability to manage access under policy.
+13. The product can contribute evidence for privacy and compliance reviews.
+14. The Snowflake connection should be scoped with appropriate credentials and scan permissions.
+15. Customers should confirm which PK Protect modules and Snowflake functions are included in their current contract.
+16. The Dataguise name is best understood as product history rather than a separate current vendor selection.
+Source: PK Protect by PKWARE — https://www.pkware.com/pk-protect
+
+3. Protegrity
+1. Protegrity focuses on keeping sensitive data protected throughout its use.
+2. The platform applies data-centric controls to selected fields rather than relying only on perimeter security.
+3. Tokenization substitutes a protected value for an original identifier.
+4. Encryption protects information through cryptographic transformation.
+5. Masking can reveal only the detail that a user is authorized to see.
+6. A centrally managed policy can express consistent treatment for a data class.
+7. Snowflake documents Protegrity as a partner option for external tokenization.
+8. In that pattern, Snowflake calls the provider through an external function at query time.
+9. The masking policy and role context determine whether a tokenized or detokenized value is returned.
+10. This lets teams analyze protected data without exposing every raw value to every user.
+11. A token can preserve referential consistency when related tables need to be joined.
+12. Organizations may use the approach when sharing data across teams or external recipients.
+13. Typical protected fields include payment details, health information, and personal identifiers.
+14. The solution can support analytics and machine-learning workflows that require reduced exposure.
+15. Implementation requires planning provider services, cloud connectivity, Snowflake roles, and masking policies.
+16. The security team should test both authorized and unauthorized query paths before production rollout.
+Source: Protegrity + Snowflake — https://www.protegrity.com/integrations/snowflake
+
+4. Collibra
+1. Collibra is an enterprise data intelligence and governance platform.
+2. It brings metadata, business definitions, policy context, and stewardship processes together.
+3. The Snowflake integration can collect technical metadata from an account.
+4. A catalog entry can be connected to a business domain and logical data model.
+5. That connection helps explain the business meaning behind database objects.
+6. Lineage can show the SQL transformations that produce a given table or column.
+7. Impact analysis helps identify downstream users before a source asset is changed.
+8. Data owners can define who is responsible for quality and access decisions.
+9. Stewards can certify high-value assets and document approved usage.
+10. Privacy policies can be associated with data that requires stronger handling.
+11. Access workflows can guide a user from discovery to a formal request.
+12. Snowflake enforces runtime controls while Collibra provides policy and business context.
+13. This arrangement is useful when governance spans multiple warehouses and analytics tools.
+14. A metadata crawl is only a starting point because business terms require human curation.
+15. The strongest results come from aligning catalog roles with existing ownership structures.
+16. Teams should decide which system is authoritative for definitions, tags, and approval records.
+Source: Collibra Data Governance with Snowflake — https://www.snowflake.com/en/developers/guides/collibra/
+
+5. Immuta
+1. Immuta provides a policy layer for managing access to analytical data.
+2. Its model supports attribute-based access control across connected platforms.
+3. Policies can refer to attributes about a person, team, project, or data asset.
+4. This allows access decisions to reflect context beyond a static role name.
+5. The Snowflake connector can manage row-access and column-masking policies on tables.
+6. Snowflake applies those policies as users query the protected data.
+7. Users therefore keep working through SQL clients and workflows that already connect to Snowflake.
+8. Data discovery and classification can supply tags that inform policy rules.
+9. Administrators can centrally revise policy logic rather than manually editing many table grants.
+10. Changes to users, attributes, or source data can trigger policy updates.
+11. Audit information helps investigate who accessed a dataset and under which context.
+12. The approach can reduce role sprawl in organizations with many datasets and user groups.
+13. It is often used for privacy controls, cross-team sharing, and least-privilege access.
+14. A successful rollout requires accurate identity attributes and well-maintained data classifications.
+15. Teams should review policy behavior with test users representing different access conditions.
+16. Snowflake edition and feature prerequisites should be checked against the current Immuta integration guide.
+Source: Immuta Snowflake Integration — https://www.immuta.com/integrations/snowflake
+
+6. Okera (legacy product)
+1. Okera was founded to make data authorization consistent across distributed environments.
+2. Its technology separated policy definitions from the systems that stored the data.
+3. This design aimed to let security and data teams govern access from one place.
+4. The platform supported policy decisions based on identity, attributes, and data classification.
+5. Fine-grained rules could be applied to data services rather than relying only on coarse database roles.
+6. Okera announced a Snowflake-specific SaaS offering in 2022.
+7. That offering was intended to simplify policy management and compliance for Snowflake accounts.
+8. In May 2023, Databricks announced an agreement to acquire Okera.
+9. The acquisition placed Okera’s governance technology within Databricks’ broader data and AI strategy.
+10. For a Snowflake customer, this changes how the name should be interpreted in a current partner review.
+11. The historical integration is useful context for understanding older architectures and vendor references.
+12. It should not be presented as an unchanged, independently available product without verification.
+13. Teams with existing Okera deployments should inventory policies, connectors, and downstream dependencies.
+14. They should also confirm which components remain supported and who provides operational support.
+15. A migration assessment can map existing rules to Snowflake-native controls or another governance layer.
+16. The key lesson is to evaluate the current product owner and lifecycle alongside technical fit.
+Source: Databricks: Okera acquisition — https://www.databricks.com/blog/welcome-okera-adopting-ai-centric-approach-governance
+
+7. data.world (ServiceNow)
+1. data.world combines a data catalog with a graph model for linking metadata and organizational knowledge.
+2. The graph can connect technical assets to owners, glossary terms, policies, and related datasets.
+3. This structure gives users more context than a flat list of database objects.
+4. A Snowflake connector can collect metadata about databases, schemas, tables, and columns.
+5. Metadata collectors can run in cloud or customer-managed environments, depending on the deployment.
+6. Catalog users can search for data and collaborate through shared descriptions and discussions.
+7. Lineage and relationships help explain how assets are connected across the data estate.
+8. Governance teams can coordinate metadata review and approval tasks.
+9. Approved descriptions can be synchronized back to Snowflake as comments when the writeback automation is configured.
+10. That writeback workflow makes the catalog a source of truth for selected descriptions.
+11. Snowflake’s Partner Connect integration historically offered a quick way to establish a catalog connection.
+12. ServiceNow completed its acquisition of data.world in the third quarter of 2025.
+13. The data.world product now contributes catalog and governance capabilities to ServiceNow’s enterprise data strategy.
+14. This ownership context matters when reviewing contracts, roadmaps, and support channels.
+15. The integration remains useful for linking Snowflake metadata with enterprise definitions and workflows.
+16. Organizations should verify current packaging and integration support with ServiceNow before planning a new deployment.
+Source: data.world Snowflake integration — https://data.world/snowflake-data-cloud-integration/
+
+8. Acryl Data (DataHub)
+1. DataHub is an open metadata platform used to build a catalog across a modern data stack.
+2. Acryl Data was the company that commercialized a managed enterprise offering around the project.
+3. The company now presents itself publicly as DataHub while its legal identity remains Acryl Data, Inc.
+4. The platform ingests metadata from data warehouses, transformation tools, orchestration systems, and BI tools.
+5. Its graph model connects assets, owners, domains, documentation, and lineage relationships.
+6. A Snowflake connection can collect metadata about databases, schemas, tables, and columns.
+7. Usage signals can make highly used datasets easier to identify.
+8. Lineage views help users trace upstream dependencies and downstream consumers.
+9. Ownership metadata can route questions and incidents to the relevant team.
+10. Glossary terms and descriptions add business meaning to technical assets.
+11. Teams can use the catalog to discover assets before writing queries or creating reports.
+12. Engineers can use impact analysis to assess proposed schema or pipeline changes.
+13. DataHub can also provide metadata context to automated workflows and AI applications.
+14. The Snowflake Partner Network profile currently uses the DataHub name with an Acryl Data URL.
+15. This naming distinction helps reconcile older partner references with the current product brand.
+16. A rollout should define which metadata is authoritative and how often each source is refreshed.
+Source: Snowflake partner profile: DataHub — https://www.snowflake.com/en/why-snowflake/partners/all-partners/acryl-data/
+
+9. Datadog
+1. Datadog provides infrastructure and application observability through a unified monitoring service.
+2. For Snowflake users, its value is the ability to view warehouse behavior beside related service telemetry.
+3. The integration connects to a Snowflake account with a role configured for monitoring access.
+4. It can ingest account metadata, query history, and supported table-level metrics.
+5. Operators can search for queries that run unusually long or consume disproportionate resources.
+6. Warehouse activity can be correlated with API latency, deployment changes, or upstream failures.
+7. Dashboards can combine Snowflake metrics with application logs and infrastructure data.
+8. Monitors can notify owners when performance or usage patterns cross defined conditions.
+9. The integration can also help teams inspect Snowpark workloads.
+10. Security responders can use query and access activity as part of an investigation.
+11. Cost analysis can reveal inefficient workloads and opportunities to adjust warehouse behavior.
+12. A monitoring-specific role limits the permissions Datadog needs to read Snowflake account data.
+13. The current web integration replaces an older Agent-based Snowflake integration.
+14. Teams should follow current Datadog setup guidance to avoid collecting overlapping telemetry.
+15. Alerts are most useful when they include service ownership and practical response context.
+16. This product is observability for the Snowflake environment rather than a data catalog or policy engine.
+Source: Datadog Snowflake integration — https://docs.datadoghq.com/integrations/snowflake-web/
+
+10. Satori
+1. Satori describes its platform as DataSecOps for data access and protection.
+2. The goal is to let organizations make analytical data available without granting broad permanent access.
+3. Its Snowflake integration can use a proxy-based connection model for user sessions.
+4. In that setup, an identity provider can route users through a Satori-managed hostname.
+5. Policies can take account of the user, the dataset, and the context of a request.
+6. Sensitive columns can be masked for users who do not qualify for clear-text access.
+7. Row-level rules can restrict which records a user sees.
+8. Owners can participate in access decisions through self-service or delegated workflows.
+9. Satori can add detail to audit records, including which tables or columns were accessed.
+10. When paired with a BI tool, the integration can retain end-user context for queries executed against Snowflake.
+11. That context can help investigate data use beyond the database service account alone.
+12. The approach can reduce manual provisioning while keeping policy checks in the access path.
+13. Security teams can review usage and sensitive-data exposure over time.
+14. Deployment planning should cover identity-provider setup, routing, role mapping, and failover behavior.
+15. The product is relevant when teams need granular data access controls across multiple Snowflake accounts.
+16. Its policies complement Snowflake’s own roles and data-protection features.
+Source: Satori for Snowflake — https://www.satoricyber.com/satori-for-snowflake-and-looker/

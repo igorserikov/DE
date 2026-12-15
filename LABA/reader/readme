@@ -1,0 +1,219 @@
+Who decides the Row Group size?
+Usually the Parquet writer.
+
+For example, in Spark:
+df.write \  .option("parquet.block.size", 128 * 1024 * 1024) \ 
+ .parquet("s3://bucket/output/")
+
+
+
+parquet.block.size controls the approximate target size of a Row Group in bytes, not the number of rows.
+
+The default is commonly 128 MB, depending on the Parquet writer and version.
+-----------------------------------
+Да. В Parquet в конце каждого файла находится Footer (трейлер с метаданными). Это одна из ключевых особенностей формата.
+
+Структура Parquet-файла:
+PAR1
+
+Magic bytes — начало файла (4 bytes)
+
+Row Group 1
+
+Column Chunks → Pages
+
+Row Group 2
+
+Column Chunks → Pages
+
+... Row Groups ...
+
+File Metadata (Footer)
+
+Schema, Row Groups, Column metadata, Statistics
+
+Footer Length (4 bytes) + PAR1 (4 bytes)
+
+
+1. Что находится в Footer?
+Метаданные	Для чего нужны
+Schema	Типы и структура колонок
+Row Groups	Информация о группах строк
+Column Chunks	Где расположены данные колонок
+Statistics	Min, Max, Null count
+Encoding	Как закодированы данные
+Compression	Как сжаты данные
+
+2. Как Spark использует Footer?
+Допустим, у тебя запрос:
+SELECT country
+FROM sales
+WHERE amount > 100;
+
+
+Spark читает Footer и узнаёт:
+- какие колонки есть в файле;
+- где расположены нужные Column Chunks;
+- какие статистики доступны;
+- можно ли пропустить определённые Row Groups.
+Например, если у Row Group:
+amount:
+  min = 10
+  max = 80
+
+
+Spark может пропустить её целиком, поскольку условие amount > 100 заведомо не выполняется.
+
+Это называется Predicate Pushdown / Row Group Pruning (в зависимости от механизма оптимизации).
+3. Почему Footer находится в конце?
+Потому что при записи Parquet Spark последовательно записывает данные, а затем уже знает окончательные:
+- количество Row Groups;
+- смещения Column Chunks;
+- размеры;
+- статистику.
+Поэтому метаданные записываются в конце.
+
+Интересный момент: Parquet Reader может сначала прочитать последние 8 байт файла, узнать длину Footer, затем прочитать Footer и только после этого обращаться к нужным участкам файла.
+
+Это особенно полезно для S3: можно использовать HTTP Range Requests и не скачивать весь Parquet-файл целиком.
+---------------------------------------------------
+Главная мысль: Spark — не система, которая обязательно загружает данные целиком в RAM. Он использует потоковую обработку там, где это возможно, RAM для рабочих структур и локальный диск для промежуточных данных, shuffle и spill.
+
+Можем следующим шагом разобрать, как именно один Task читает Parquet: FileScan → ColumnarBatch → Filter → Project → Output. Это хорошо показывает, где в Spark появляются RAM и batch.
+----------------------
+maxPartitionBytes
+openCostInBytes
+bytesPerCore
+---------------------
+Iceberg DataSource V2 — это интеграция Apache Iceberg со Spark через новый Data Source API (V2).
+
+Она позволяет Spark работать с Iceberg-таблицами не просто как с набором Parquet-файлов, а как с полноценными таблицами с каталогом, метаданными, снапшотами и транзакционными операциями.
+1. DataSource V1 vs V2
+В Spark есть два поколения API для подключения внешних источников данных.
+DataSource V1	DataSource V2
+----------------------
+Если у тебя 200 Spark Tasks записывают данные за 30 дней с partitionBy по дням, то важно понять, как Spark распределяет эти записи между задачами и сколько файлов в итоге получится.
+
+Допустим:
+df.write \    .partitionBy("event_date") \    .mode("append") \    .parquet("s3://bucket/events/")
+
+
+
+В исходном DataFrame есть данные за 30 дней.
+1. Как распределяются данные
+Предположим:
+- 200 входных partitions;
+- 200 Tasks;
+- данные за 30 календарных дней;
+- запись через partitionBy("event_date").
+Каждый Task обрабатывает свою входную partition. В ней могут находиться строки за разные дни.
+
+Например:
+Task 1
+01
+
+02
+
+03
+
+04
+
+05
+
+
+Записывает файлы в соответствующие дневные каталоги.
+
+Task 2
+01
+
+02
+
+03
+
+04
+
+05
+
+
+Тоже может записывать в те же каталоги, что Task 1.
+
+...
+
+Task 200
+
+Обрабатывает свою часть данных.
+
+2. Сколько получится файлов?
+Здесь самое интересное.
+
+Если каждый из 200 Tasks содержит строки для всех 30 дней, то потенциально каждый Task создаст файл для каждого дня.
+\[
+200 \times 30 = 6000 \text{ файлов}
+\]
+
+Структура будет примерно такой:
+events/
+  event_date=2026-11-01/
+    part-00000.parquet
+    part-00001.parquet
+    ...
+  event_date=2026-11-02/
+    part-00000.parquet
+    part-00001.parquet
+
+    Как уменьшить количество файлов?
+Можно предварительно repartition:
+df.repartition(30, "event_date") \  .write \  .partitionBy("event_date") \  .parquet("s3://bucket/events/")
+
+
+
+Теперь Spark перераспределит данные так, чтобы строки одного дня попадали в одну shuffle partition.
+
+При идеальном распределении получится примерно один файл на день — около 30 файлов.
+
+Но есть нюанс: если данные за один день очень большие, одна задача может стать узким местом.
+4. А если это Iceberg?
+В Iceberg запись выглядит иначе:
+df.writeTo("prod.db.events").append()
+
+
+
+Здесь не используется обычный partitionBy() в смысле файлового writer API. Разбиение определяется partition spec самой Iceberg-таблицы.
+
+Iceberg также может создавать несколько файлов на один день от разных Tasks. Позже их можно объединить через compaction / rewrite data files.
+---------------------------------------
+dbtable — это опция Spark JDBC Data Source, которая указывает таблицу базы данных, из которой нужно читать или в которую нужно писать данные.
+1. Чтение из JDBC
+df = (    spark.read    .format("jdbc")    .option("url", "jdbc:postgresql://localhost:5432/demo")    .option("dbtable", "public.orders")    .option("user", "postgres")    .option("password", "secret")    .option("driver", "org.postgresql.Driver")    .load())
+
+
+
+Spark прочитает таблицу public.orders из PostgreSQL.
+2. Запись в JDBC
+df.write \    .format("jdbc") \    .option("url", "jdbc:postgresql://localhost:5432/demo") \    .option("dbtable", "public.orders") \    .option("user", "postgres") \    .option("password", "secret") \    .mode("append") \    .save()
+
+
+
+Здесь dbtable — целевая таблица.
+3. Можно вместо таблицы указать SQL-запрос?
+Да, при чтении:
+.option(    "dbtable",    "(SELECT * FROM orders WHERE amount > 100) AS filtered_orders")
+
+
+
+Spark будет использовать результат SQL-запроса как источник данных.
+4. dbtable и query — в чём разница?
+dbtable	query
+Имя таблицы или SQL-подзапрос	SQL-запрос
+Используется для чтения и записи	Только чтение
+Можно использовать с partitionColumn	Нельзя напрямую сочетать с partitionColumn
+
+Если нужно параллельное чтение JDBC:
+.option("dbtable", "public.orders").option("partitionColumn", "id").option("lowerBound", "1").option("upperBound", "1000000").option("numPartitions", "10")
+
+
+
+Spark создаст несколько JDBC-запросов с диапазонами id, чтобы читать данные параллельно.
+
+Важный нюанс: numPartitions здесь определяет максимальное количество параллельных JDBC-подключений при чтении, а не количество partitions в исходной таблице БД. Bounds используются для расчёта диапазонов, а не для фильтрации всего набора данных.
+----------------------------------

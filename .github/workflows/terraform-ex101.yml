@@ -1,0 +1,82 @@
+# Learning copy only: GitHub Actions does not load workflows from this nested path.
+# Move this file to the repository-level .github/workflows/ to run it.
+# This workflow is intentionally kept beside the Terraform files for learning.
+name: Terraform deploy (ex101)
+
+# Events that start the workflow.
+on:
+  push:
+    # Only pushes to the main branch can deploy.
+    branches:
+      - main
+    # Run only when this example or this workflow file changes.
+    paths:
+      - "LABA/terra/github_actions/ex101/**"
+      - ".github/workflows/terraform-ex101.yml"
+  # Also allow a user to start a run from the GitHub Actions tab.
+  workflow_dispatch:
+
+# Permissions granted to the workflow's GitHub token.
+permissions:
+  # Needed by checkout to read the repository.
+  contents: read
+  # Allows the job to request an OIDC token for AWS role assumption.
+  id-token: write
+
+# Keep runs for this Terraform state from applying at the same time.
+concurrency:
+  # Runs in this group share the same Terraform state and target resources.
+  group: terraform-ex101
+  # Do not cancel an active deployment when another run starts.
+  # GitHub keeps at most one pending run in a concurrency group.
+  cancel-in-progress: false
+
+# Jobs are the units GitHub Actions schedules and executes.
+jobs:
+  deploy:
+    name: Plan and apply
+    # A fresh hosted Linux runner for each workflow run.
+    runs-on: ubuntu-latest
+    # Run shell commands from the Terraform example directory.
+    defaults:
+      run:
+        working-directory: LABA/terra/github_actions/ex101
+
+    # Steps run in order on the same hosted runner.
+    steps:
+      - name: Check out repository
+        # Makes the repository files available to later steps.
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        # Exchanges the GitHub OIDC identity for temporary AWS role credentials.
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          # Repository variable containing the ARN of the trusted AWS IAM role.
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          # AWS region used by the credentials action and Terraform provider.
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Set up Terraform
+        # Installs Terraform; without terraform_version, the action selects its default version.
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Initialize Terraform
+        # Downloads the AWS provider and connects to the configured S3 state backend.
+        run: terraform init
+
+      - name: Check Terraform configuration
+        # Checks syntax and internal consistency after initialization.
+        run: terraform validate
+
+      - name: Create execution plan
+        # Saves the proposed changes so apply can execute this exact plan.
+        run: terraform plan -out=tfplan
+        env:
+          # Terraform automatically maps TF_VAR_* environment variables to input variables.
+          TF_VAR_bucket_name: ${{ vars.TF_BUCKET_NAME }}
+          TF_VAR_aws_region: ${{ vars.AWS_REGION }}
+
+      - name: Apply changes
+        # Applies the saved plan without an interactive confirmation prompt.
+        run: terraform apply -auto-approve tfplan
