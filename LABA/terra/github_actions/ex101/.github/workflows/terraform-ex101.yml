@@ -46,11 +46,13 @@ jobs:
     steps:
       - name: Check out repository
         # Makes the repository files available to later steps.
-        uses: actions/checkout@v4
+        # v5 runs on Node.js 24, matching the current GitHub Actions runtime.
+        uses: actions/checkout@v5
 
       - name: Configure AWS credentials
         # Exchanges the GitHub OIDC identity for temporary AWS role credentials.
-        uses: aws-actions/configure-aws-credentials@v4
+        # v6 uses Node.js 24; the OIDC role inputs below remain the same.
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           # Repository variable containing the ARN of the trusted AWS IAM role.
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
@@ -58,8 +60,8 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
 
       - name: Set up Terraform
-        # Installs Terraform; without terraform_version, the action selects its default version.
-        uses: hashicorp/setup-terraform@v3
+        # v4 uses Node.js 24. Without terraform_version, the action installs its default version.
+        uses: hashicorp/setup-terraform@v4
 
       - name: Initialize Terraform
         # Downloads the AWS provider and connects to the configured S3 state backend.

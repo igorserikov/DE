@@ -26,7 +26,7 @@ aws s3api put-bucket-versioning \
 
 For regions other than `us-east-1`, the `create-bucket` command also needs a `--create-bucket-configuration LocationConstraint=YOUR_REGION` option.
 
-Edit the `backend "s3"` block in `main.tf`: replace `REPLACE_WITH_YOUR_TERRAFORM_STATE_BUCKET` with the state bucket name. If you use another region, update the backend `region` too. The backend bucket is only for Terraform state; Terraform creates a different demo bucket.
+Edit the `backend "s3"` block in `main.tf` and set its `bucket` and `region` to the name and region of your state bucket. This backend region is independent of `AWS_REGION`: the backend region locates the state bucket, while `AWS_REGION` sets the region where Terraform creates the demo bucket. The backend bucket is only for Terraform state; Terraform creates a different demo bucket.
 
 ## 2. Set up AWS access with GitHub OIDC
 

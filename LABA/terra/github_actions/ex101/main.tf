@@ -12,7 +12,8 @@ terraform {
   backend "s3" {
     bucket       = "sio-datalake"
     key          = "github-actions/ex101/terraform.tfstate"
-    region       = "us-east-1"
+    # Region where the Terraform state bucket lives; this is independent of var.aws_region.
+    region       = "eu-north-1"
     use_lockfile = true
     encrypt      = true
   }
